@@ -42,6 +42,8 @@ fun NativeModulesPage(repository: SupabaseRepository, user: SupabaseRepository.U
     var doneIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var selectedCourse by remember { mutableStateOf<NativeCourse?>(null) }
     var selectedMaterial by remember { mutableStateOf<NativeMaterial?>(null) }
+    var pdfSource by remember { mutableStateOf<String?>(null) }
+    var pdfTitle by remember { mutableStateOf("Dokumen Materi") }
     var loading by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -75,6 +77,11 @@ fun NativeModulesPage(repository: SupabaseRepository, user: SupabaseRepository.U
         loading = false
     }
     LaunchedEffect(user.id) { load() }
+
+    if (pdfSource != null) {
+        NativePdfViewer(source = pdfSource!!, title = pdfTitle, onClose = { pdfSource = null })
+        return
+    }
 
     fun openExternal(raw: String) {
         val url = raw.trim()
@@ -114,7 +121,7 @@ fun NativeModulesPage(repository: SupabaseRepository, user: SupabaseRepository.U
                                 Icon(Icons.Default.Description, null); Spacer(Modifier.width(8.dp)); Text("Buka dokumen PDF")
                             }
                         } else if (material.pdfPath.isNotBlank()) {
-                            Text("Dokumen tersedia di penyimpanan LMS. Tautan akses perlu disiapkan oleh layanan penyimpanan.", style = MaterialTheme.typography.bodySmall)
+                            Text("Dokumen ini memakai jalur penyimpanan (pdf_path). Integrasi tautan amannya belum tersedia pada layanan Android.", style = MaterialTheme.typography.bodySmall)
                         }
                         if (user.role != "guru") {
                             val completed = material.id in doneIds
