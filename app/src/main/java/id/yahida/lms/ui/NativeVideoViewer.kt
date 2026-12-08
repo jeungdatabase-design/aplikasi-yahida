@@ -1,6 +1,8 @@
 package id.yahida.lms.ui
 
 import android.annotation.SuppressLint
+import android.content.Intent
+import android.net.Uri
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
@@ -14,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 
 private data class VideoPage(val baseUrl: String, val html: String)
@@ -25,7 +28,7 @@ private fun videoPage(raw: String): VideoPage {
     val vimeo = Regex("""vimeo\.com/(?:video/)?(\d+)""").find(url)?.groupValues?.getOrNull(1)
     val safeUrl = url.replace("&", "&amp;").replace("'", "&#39;").replace("<", "&lt;").replace(">", "&gt;")
     val frame = when {
-        youtube != null -> VideoPage("https://id.yahida.lms/", "<iframe src='https://www.youtube.com/embed/$youtube?playsinline=1&rel=0&enablejsapi=1&origin=https%3A%2F%2Fid.yahida.lms' referrerpolicy='strict-origin-when-cross-origin' allow='autoplay; encrypted-media; picture-in-picture; fullscreen' allowfullscreen></iframe>")
+        youtube != null -> VideoPage("https://www.youtube.com/", "<iframe src='https://www.youtube.com/embed/$youtube?playsinline=1&rel=0&enablejsapi=1&origin=https%3A%2F%2Fwww.youtube.com' referrerpolicy='origin' allow='autoplay; encrypted-media; picture-in-picture; fullscreen' allowfullscreen></iframe>")
         drive != null -> VideoPage("https://drive.google.com/", "<iframe src='https://drive.google.com/file/d/$drive/preview' allow='autoplay' allowfullscreen></iframe>")
         vimeo != null -> VideoPage("https://player.vimeo.com/", "<iframe src='https://player.vimeo.com/video/$vimeo' allow='autoplay; fullscreen; picture-in-picture' allowfullscreen></iframe>")
         else -> VideoPage("https://example.com/", "<video controls playsinline preload='metadata' src='$safeUrl'></video>")
@@ -37,13 +40,14 @@ private fun videoPage(raw: String): VideoPage {
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun NativeVideoViewer(source: String, title: String, onClose: () -> Unit) {
+    val context = LocalContext.current
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.material3.TextButton(onClick = onClose) { Text("‹ Kembali") }
             Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1)
         }
         AndroidView(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
             factory = { ctx ->
                 WebView(ctx).apply {
                     settings.javaScriptEnabled = true
@@ -69,5 +73,14 @@ fun NativeVideoViewer(source: String, title: String, onClose: () -> Unit) {
                 }
             }
         )
+        if (source.contains("youtube.com", ignoreCase = true) || source.contains("youtu.be", ignoreCase = true)) {
+            androidx.compose.material3.TextButton(
+                onClick = {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(source))
+                    context.startActivity(intent)
+                },
+                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+            ) { Text("Video tidak tampil? Putar di YouTube") }
+        }
     }
 }
