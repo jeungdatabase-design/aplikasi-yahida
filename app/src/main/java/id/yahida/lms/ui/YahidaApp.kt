@@ -99,56 +99,9 @@ private fun NativeAuthenticatedApp(user: SupabaseRepository.User, repository: Su
     val nav = rememberNavController()
     var drawer by remember { mutableStateOf(false) }
     var dark by remember { mutableStateOf(false) }
-    var records by remember { mutableStateOf<Map<String, List<Pair<String, String>>>>(emptyMap()) }
-    var loading by remember { mutableStateOf(true) }
-    var dataMessage by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(user.id) {
-        loading = true
-        val tableByRoute = mapOf("tugas" to "tasks", "ujian" to "exams", "diskusi" to "threads", "pengumuman" to "announcements", "rekap" to "results", "data-siswa" to "directory")
-        val loaded = mutableMapOf<String, List<Pair<String, String>>>()
-        try {
-            val courses = repository.loadTable("courses")
-            val materials = repository.loadTable("materi")
-            val courseNames = mutableMapOf<String, String>()
-            val moduleRows = mutableListOf<Pair<String, String>>()
-            for (i in 0 until courses.length()) {
-                val c = courses.getJSONObject(i)
-                val id = c.optString("id")
-                val name = c.optString("name", "Mata pelajaran")
-                courseNames[id] = name
-                moduleRows += name to listOf(c.optString("cat"), c.optString("kelas")).filter { it.isNotBlank() }.joinToString(" • ")
-            }
-            val sortedMaterials = (0 until materials.length()).map { materials.getJSONObject(it) }
-                .sortedBy { it.optInt("pos") }
-            sortedMaterials.forEach { m ->
-                val parent = courseNames[m.optString("course_id")] ?: "Materi"
-                val format = when {
-                    m.optString("video").isNotBlank() -> "Video pembelajaran"
-                    m.optString("pdf").isNotBlank() || m.optString("pdf_path").isNotBlank() -> "Dokumen PDF"
-                    else -> "Materi bacaan"
-                }
-                moduleRows += "  ${m.optString("title", "Materi")}" to "$parent • $format"
-            }
-            loaded["modul"] = moduleRows
-        } catch (e: Exception) { dataMessage = e.message }
-        tableByRoute.forEach { (routeKey, table) ->
-            try {
-                val rows = repository.loadTable(table)
-                loaded[routeKey] = (0 until rows.length()).map { index ->
-                    val row = rows.getJSONObject(index)
-                    val title = when (table) {
-                        "directory" -> row.optString("name", "Siswa")
-                        "results" -> "Hasil ujian • ${row.optString("score", "-")}"
-                        else -> listOf("title", "name", "nis", "id").firstNotNullOfOrNull { key -> row.optString(key).takeIf { it.isNotBlank() && it != "null" } } ?: "Data"
-                    }
-                    val subtitle = listOf("kelas", "due", "date_open", "body", "role", "status").firstNotNullOfOrNull { key -> row.optString(key).takeIf { it.isNotBlank() && it != "null" } } ?: ""
-                    title to subtitle
-                }
-            } catch (e: Exception) { if (dataMessage == null) dataMessage = e.message }
-        }
-        records = loaded
-        loading = false
-    }
+    val records = remember { emptyMap<String, List<Pair<String, String>>>() }
+    val loading = false
+    val dataMessage: String? = null
     val visibleDestinations = if (user.role == "guru" || user.isAdmin) destinations else destinations.filterNot { it.route in setOf("kelola", "data-siswa", "rekap") }
     val current by nav.currentBackStackEntryAsState()
     val route = current?.destination?.route ?: "beranda"
