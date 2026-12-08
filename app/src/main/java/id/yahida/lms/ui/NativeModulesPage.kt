@@ -117,8 +117,8 @@ fun NativeModulesPage(repository: SupabaseRepository, user: SupabaseRepository.U
                             }
                         }
                         if (material.pdf.isNotBlank()) {
-                            OutlinedButton(onClick = { openExternal(material.pdf) }, modifier = Modifier.fillMaxWidth()) {
-                                Icon(Icons.Default.Description, null); Spacer(Modifier.width(8.dp)); Text("Buka dokumen PDF")
+                            OutlinedButton(onClick = { pdfTitle = material.title; pdfSource = material.pdf }, modifier = Modifier.fillMaxWidth()) {
+                                Icon(Icons.Default.Description, null); Spacer(Modifier.width(8.dp)); Text("Baca PDF di aplikasi")
                             }
                         } else if (material.pdfPath.isNotBlank()) {
                             Text("Dokumen ini memakai jalur penyimpanan (pdf_path). Integrasi tautan amannya belum tersedia pada layanan Android.", style = MaterialTheme.typography.bodySmall)
