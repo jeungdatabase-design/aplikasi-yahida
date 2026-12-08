@@ -255,7 +255,7 @@ private fun NativeLoginScreen(
 
 @Composable private fun NativePage(
     d: Destination, rows: List<Pair<String, String>>, loading: Boolean, dataMessage: String?,
-    user: SupabaseRepository.User, repository: SupabaseRepository, scope: kotlinx.coroutines.CoroutineScope
+    user: SupabaseRepository.User, repository: SupabaseRepository, scope: kotlinx.coroutines.CoroutineScope, onNavigate: (String) -> Unit
 ) {
     if (d.route == "guru") {
         NativeTeachersPage(repository, user)
