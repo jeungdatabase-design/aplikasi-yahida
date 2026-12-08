@@ -21,8 +21,8 @@ private const val APP_REFERRER = "https://id.yahida.lms/"
 
 private fun youtubeVideoId(raw: String): String? {
     val patterns = listOf(
-        Regex("""youtu\\.be/([A-Za-z0-9_-]{11})"""),
-        Regex("""youtube\\.com/(?:watch\\?(?:.*&)?v=|embed/|shorts/|live/)([A-Za-z0-9_-]{11})""")
+        Regex("""youtu\.be/([A-Za-z0-9_-]{11})"""),
+        Regex("""youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/)([A-Za-z0-9_-]{11})""")
     )
     return patterns.firstNotNullOfOrNull { it.find(raw.trim())?.groupValues?.getOrNull(1) }
 }
@@ -40,8 +40,8 @@ private fun loadVideo(webView: WebView, source: String) {
         return
     }
 
-    val driveId = Regex("""drive\\.google\\.com/(?:file/d/|open\\?id=)([A-Za-z0-9_-]+)""").find(url)?.groupValues?.getOrNull(1)
-    val vimeoId = Regex("""vimeo\\.com/(?:video/)?(\\d+)""").find(url)?.groupValues?.getOrNull(1)
+    val driveId = Regex("""drive\.google\.com/(?:file/d/|open\?id=)([A-Za-z0-9_-]+)""").find(url)?.groupValues?.getOrNull(1)
+    val vimeoId = Regex("""vimeo\.com/(?:video/)?(\d+)""").find(url)?.groupValues?.getOrNull(1)
     val mediaUrl = when {
         driveId != null -> "https://drive.google.com/file/d/$driveId/preview"
         vimeoId != null -> "https://player.vimeo.com/video/$vimeoId"
