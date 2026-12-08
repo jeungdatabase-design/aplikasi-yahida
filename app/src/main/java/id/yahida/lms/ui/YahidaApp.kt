@@ -84,6 +84,7 @@ fun YahidaApp(context: Context) {
 
 @Composable
 private fun NativeAuthenticatedApp(user: SupabaseRepository.User, repository: SupabaseRepository, onLogout: () -> Unit) {
+    val scope = rememberCoroutineScope()
     val nav = rememberNavController()
     var drawer by remember { mutableStateOf(false) }
     var dark by remember { mutableStateOf(false) }
