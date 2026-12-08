@@ -273,7 +273,11 @@ private fun NativeLoginScreen(
         NativeGradeReportPage(repository, user)
         return
     }
-    if (d.route == "bantuan") {\n        NativeHelpPage(isTeacher = user.role == "guru" || user.isAdmin)\n        return\n    }\n    if (d.route == "profil") {
+    if (d.route == "bantuan") {
+        NativeHelpPage(isTeacher = user.role == "guru" || user.isAdmin)
+        return
+    }
+    if (d.route == "profil") {
         ProfileNative(user, repository, scope)
         return
     }
