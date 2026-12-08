@@ -5,7 +5,6 @@ import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
-import android.view.View
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -71,13 +70,15 @@ fun NativeVideoViewer(source: String, title: String, onClose: () -> Unit) {
             modifier = Modifier.weight(1f).fillMaxWidth(),
             factory = { ctx ->
                 WebView(ctx).apply {
-                    // Isolate WebView compositing from Compose window rendering; fixes black video surfaces on affected WebView builds.
-                    setLayerType(View.LAYER_TYPE_HARDWARE, null)
+                    // Keep WebView on its default hardware-composited path; forcing a hardware layer can detach video overlay surfaces on some devices.
+                    setLayerType(android.view.View.LAYER_TYPE_NONE, null)
                     overScrollMode = View.OVER_SCROLL_NEVER
                     setBackgroundColor(android.graphics.Color.BLACK)
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
-                    settings.mediaPlaybackRequiresUserGesture = true
+                    settings.mediaPlaybackRequiresUserGesture = false
+                    settings.javaScriptCanOpenWindowsAutomatically = true
+                    settings.loadsImagesAutomatically = true
                     settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                     settings.loadWithOverviewMode = true
                     settings.useWideViewPort = true
