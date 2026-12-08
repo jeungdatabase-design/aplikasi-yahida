@@ -122,7 +122,7 @@ private fun NativeAuthenticatedApp(user: SupabaseRepository.User, repository: Su
             Column(Modifier.fillMaxSize()) {
                 TopAppBarNative(route, user.name, onMenu = { drawer = !drawer }, onTheme = { dark = !dark }, onLogout = onLogout)
                 NavHost(navController = nav, startDestination = "beranda", modifier = Modifier.weight(1f)) {
-                    visibleDestinations.forEach { d -> composable(d.route) { if (d.route == "notifikasi") NativeNotificationsPage(repository, user) { target -> nav.navigate(target) } else NativePage(d, records[d.route].orEmpty(), loading, dataMessage, user, repository, scope) } }
+                    visibleDestinations.forEach { d -> composable(d.route) { if (d.route == "notifikasi") NativeNotificationsPage(repository, user) { target -> nav.navigate(target) } else NativePage(d, records[d.route].orEmpty(), loading, dataMessage, user, repository, scope) { target -> nav.navigate(target) } } }
                 }
                 BottomNavNative(route, nav, visibleDestinations)
             }
