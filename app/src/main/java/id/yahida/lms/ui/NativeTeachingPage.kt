@@ -13,6 +13,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import id.yahida.lms.data.SupabaseRepository
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -37,9 +39,15 @@ fun NativeTeachingPage(repository: SupabaseRepository, user: SupabaseRepository.
             loading = true
             try {
                 fun list(a: JSONArray) = (0 until a.length()).map { a.getJSONObject(it) }
-                courses = list(repository.loadTable("courses"))
-                materials = list(repository.loadTable("materi")).sortedBy { it.optInt("pos") }
-                tasks = list(repository.loadTable("tasks"))
+                val loaded = coroutineScope {
+                    val c = async { repository.loadTable("courses") }
+                    val m = async { repository.loadTable("materi") }
+                    val t = async { repository.loadTable("tasks") }
+                    Triple(c.await(), m.await(), t.await())
+                }
+                courses = list(loaded.first)
+                materials = list(loaded.second).sortedBy { it.optInt("pos") }
+                tasks = list(loaded.third)
                 if (selectedCourse != "Semua" && courses.none { it.optString("id") == selectedCourse }) selectedCourse = "Semua"
                 notice = null
             } catch (e: Exception) { notice = e.message ?: "Data pembelajaran gagal dimuat." }
