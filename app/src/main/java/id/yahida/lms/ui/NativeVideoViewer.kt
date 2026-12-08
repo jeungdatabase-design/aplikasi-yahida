@@ -25,7 +25,7 @@ private fun videoPage(raw: String): VideoPage {
     val vimeo = Regex("""vimeo\.com/(?:video/)?(\d+)""").find(url)?.groupValues?.getOrNull(1)
     val safeUrl = url.replace("&", "&amp;").replace("'", "&#39;").replace("<", "&lt;").replace(">", "&gt;")
     val frame = when {
-        youtube != null -> VideoPage("https://www.youtube.com/", "<iframe src='https://www.youtube.com/embed/$youtube?playsinline=1&rel=0&enablejsapi=1&origin=https%3A%2F%2Fwww.youtube.com' referrerpolicy='origin' allow='autoplay; encrypted-media; picture-in-picture; fullscreen' allowfullscreen></iframe>")
+        youtube != null -> VideoPage("https://id.yahida.lms/", "<iframe src='https://www.youtube.com/embed/$youtube?playsinline=1&rel=0&enablejsapi=1&origin=https%3A%2F%2Fid.yahida.lms' referrerpolicy='strict-origin-when-cross-origin' allow='autoplay; encrypted-media; picture-in-picture; fullscreen' allowfullscreen></iframe>")
         drive != null -> VideoPage("https://drive.google.com/", "<iframe src='https://drive.google.com/file/d/$drive/preview' allow='autoplay' allowfullscreen></iframe>")
         vimeo != null -> VideoPage("https://player.vimeo.com/", "<iframe src='https://player.vimeo.com/video/$vimeo' allow='autoplay; fullscreen; picture-in-picture' allowfullscreen></iframe>")
         else -> VideoPage("https://example.com/", "<video controls playsinline preload='metadata' src='$safeUrl'></video>")
