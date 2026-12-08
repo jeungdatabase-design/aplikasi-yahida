@@ -21,6 +21,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import id.yahida.lms.data.SupabaseRepository
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -67,9 +69,15 @@ fun NativeTasksPage(repository: SupabaseRepository, user: SupabaseRepository.Use
         loading = true
         notice = null
         try {
-            val taskRows = repository.loadTable("tasks")
-            val subRows = repository.loadTable("submissions")
-            val courseRows = repository.loadTable("courses")
+            val loaded = coroutineScope {
+                val t = async { repository.loadTable("tasks") }
+                val s = async { repository.loadTable("submissions") }
+                val c = async { repository.loadTable("courses") }
+                Triple(t.await(), s.await(), c.await())
+            }
+            val taskRows = loaded.first
+            val subRows = loaded.second
+            val courseRows = loaded.third
             tasks = (0 until taskRows.length()).map { i ->
                 val r = taskRows.getJSONObject(i)
                 NativeTask(r.optString("id"), r.optString("title", "Tugas"), r.optString("course_id"), r.optString("due"), r.optString("descr"), r.optBoolean("late", true))
