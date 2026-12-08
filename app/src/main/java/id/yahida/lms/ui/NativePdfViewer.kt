@@ -29,7 +29,7 @@ import java.net.URL
 fun NativePdfViewer(source: String, title: String, onClose: () -> Unit) {
     val context = LocalContext.current
     val driveId = remember(source) {
-        Regex("""drive\\.google\\.com/(?:file/d/|open\\?id=)([A-Za-z0-9_-]+)""")
+        Regex("""drive\.google\.com/(?:file/d/|open\?id=)([A-Za-z0-9_-]+)""")
             .find(source)?.groupValues?.getOrNull(1)
     }
     var renderer by remember(source) { mutableStateOf<PdfRenderer?>(null) }
@@ -41,6 +41,7 @@ fun NativePdfViewer(source: String, title: String, onClose: () -> Unit) {
     val count = renderer?.pageCount ?: 0
 
     LaunchedEffect(source) {
+        if (driveId != null) { loading = false; return@LaunchedEffect }
         try {
             val local = withContext(Dispatchers.IO) {
                 val out = File(context.cacheDir, "yahida-${source.hashCode()}.pdf")
