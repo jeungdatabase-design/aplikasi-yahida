@@ -43,6 +43,8 @@ fun NativeModulesPage(repository: SupabaseRepository, user: SupabaseRepository.U
     var selectedCourse by remember { mutableStateOf<NativeCourse?>(null) }
     var selectedMaterial by remember { mutableStateOf<NativeMaterial?>(null) }
     var pdfSource by remember { mutableStateOf<String?>(null) }
+    var videoSource by remember { mutableStateOf<String?>(null) }
+    var videoTitle by remember { mutableStateOf("Video Pembelajaran") }
     var pdfTitle by remember { mutableStateOf("Dokumen Materi") }
     var loading by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
@@ -82,6 +84,10 @@ fun NativeModulesPage(repository: SupabaseRepository, user: SupabaseRepository.U
         NativePdfViewer(source = pdfSource!!, title = pdfTitle, onClose = { pdfSource = null })
         return
     }
+    if (videoSource != null) {
+        NativeVideoViewer(source = videoSource!!, title = videoTitle, onClose = { videoSource = null })
+        return
+    }
 
     fun openExternal(raw: String) {
         val url = raw.trim()
@@ -112,7 +118,7 @@ fun NativeModulesPage(repository: SupabaseRepository, user: SupabaseRepository.U
                         Text(material.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         if (material.body.isNotBlank()) Text(material.body, style = MaterialTheme.typography.bodyLarge)
                         if (material.video.isNotBlank()) {
-                            OutlinedButton(onClick = { openExternal(material.video) }, modifier = Modifier.fillMaxWidth()) {
+                            OutlinedButton(onClick = { videoTitle = material.title; videoSource = material.video }, modifier = Modifier.fillMaxWidth()) {
                                 Icon(Icons.Default.PlayCircle, null); Spacer(Modifier.width(8.dp)); Text("Putar video pembelajaran")
                             }
                         }
