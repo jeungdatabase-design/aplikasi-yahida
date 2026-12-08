@@ -310,7 +310,7 @@ class SupabaseRepository(context: Context) {
     }
 
     companion object {
-        private val ALLOWED_RPCS = setOf("login_email_for", "register_student", "password_changed", "submit_task", "begin_exam", "exam_view", "save_answer", "finish_exam", "admin_add_student", "admin_approve", "admin_reset_password", "admin_delete_student")
+        private val ALLOWED_RPCS = setOf("login_email_for", "register_student", "password_changed", "submit_task", "begin_exam", "exam_view", "save_answer", "finish_exam", "admin_add_student", "admin_approve", "admin_reset_password", "admin_delete_student", "admin_list_teachers", "admin_list_courses", "admin_add_teacher", "admin_reset_teacher_password", "admin_set_teacher_active", "admin_transfer_course")
         private val ALLOWED_TABLES = setOf("profiles", "directory", "courses", "materi", "progress", "tasks",
             "submissions", "exams", "exam_questions", "exam_attempts", "results", "threads", "replies", "announcements")
     }
