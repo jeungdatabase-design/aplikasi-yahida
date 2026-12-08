@@ -103,11 +103,15 @@ private fun NativeAuthenticatedApp(user: SupabaseRepository.User, repository: Su
     val records = remember { emptyMap<String, List<Pair<String, String>>>() }
     val loading = false
     val dataMessage: String? = null
-    val visibleDestinations = destinations.filter { d ->
-        when (d.route) {
-            "guru" -> user.isAdmin
-            "kelola", "data-siswa", "rekap" -> user.role == "guru" || user.isAdmin
-            else -> true
+    val visibleDestinations = if (user.isAdmin) {
+        destinations.filter { it.route in setOf("beranda", "guru", "data-siswa", "pengumuman", "profil", "bantuan") }
+    } else {
+        destinations.filter { d ->
+            when (d.route) {
+                "guru" -> false
+                "kelola", "data-siswa", "rekap" -> user.role == "guru"
+                else -> true
+            }
         }
     }
     val current by nav.currentBackStackEntryAsState()
