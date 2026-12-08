@@ -25,16 +25,17 @@ import java.net.URL
 @Composable
 fun NativePdfViewer(source: String, title: String, onClose: () -> Unit) {
     val context = LocalContext.current
-    var file by remember(source) { mutableStateOf<File?>(null) }
+    var renderer by remember(source) { mutableStateOf<PdfRenderer?>(null) }
+    var descriptor by remember(source) { mutableStateOf<ParcelFileDescriptor?>(null) }
     var error by remember(source) { mutableStateOf<String?>(null) }
     var loading by remember(source) { mutableStateOf(true) }
     var page by remember(source) { mutableIntStateOf(0) }
-    var pageCount by remember(source) { mutableIntStateOf(0) }
     var bitmap by remember(source) { mutableStateOf<Bitmap?>(null) }
+    val count = renderer?.pageCount ?: 0
 
     LaunchedEffect(source) {
         try {
-            file = withContext(Dispatchers.IO) {
+            val local = withContext(Dispatchers.IO) {
                 val out = File(context.cacheDir, "yahida-${source.hashCode()}.pdf")
                 if (!out.exists() || out.length() == 0L) {
                     if (source.startsWith("data:application/pdf;base64,")) {
@@ -56,33 +57,42 @@ fun NativePdfViewer(source: String, title: String, onClose: () -> Unit) {
                 require(out.length() > 5) { "Berkas PDF kosong atau rusak." }
                 out
             }
-            val pfd = withContext(Dispatchers.IO) { ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY) }
-            val renderer = withContext(Dispatchers.IO) { PdfRenderer(pfd) }
-            pageCount = renderer.pageCount
-            fun renderPage(index: Int): Bitmap {
-                val p = renderer.openPage(index)
-                val width = 1200
-                val height = (width.toFloat() * p.height / p.width).toInt().coerceAtLeast(1)
-                val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-                p.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                p.close()
-                return bmp
-            }
-            bitmap = withContext(Dispatchers.IO) { renderPage(0) }
-            // Keep renderer alive only while this viewer is composed.
-            androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot { }
-            while (true) {
-                kotlinx.coroutines.delay(300000)
-            }
+            val pfd = withContext(Dispatchers.IO) { ParcelFileDescriptor.open(local, ParcelFileDescriptor.MODE_READ_ONLY) }
+            val pdf = withContext(Dispatchers.IO) { PdfRenderer(pfd) }
+            descriptor = pfd
+            renderer = pdf
         } catch (e: Exception) { error = e.message ?: "PDF gagal dibuka." }
         finally { loading = false }
+    }
+
+    LaunchedEffect(renderer, page) {
+        val pdf = renderer ?: return@LaunchedEffect
+        try {
+            bitmap = withContext(Dispatchers.IO) {
+                val p = pdf.openPage(page)
+                try {
+                    val width = 1400
+                    val height = (width.toFloat() * p.height / p.width).toInt().coerceAtLeast(1)
+                    Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
+                        p.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    }
+                } finally { p.close() }
+            }
+        } catch (e: Exception) { error = e.message ?: "Halaman PDF gagal ditampilkan." }
+    }
+
+    DisposableEffect(source) {
+        onDispose {
+            try { renderer?.close() } catch (_: Exception) {}
+            try { descriptor?.close() } catch (_: Exception) {}
+        }
     }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onClose) { Text("‹ Kembali") }
             Text(title, modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold, maxLines = 1)
-            if (pageCount > 0) Text("${page + 1}/$pageCount", style = MaterialTheme.typography.labelMedium)
+            if (count > 0) Text("${page + 1}/$count", style = MaterialTheme.typography.labelMedium)
         }
         when {
             loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -93,7 +103,7 @@ fun NativePdfViewer(source: String, title: String, onClose: () -> Unit) {
                 }
                 Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     OutlinedButton(onClick = { if (page > 0) page-- }, enabled = page > 0) { Text("Sebelumnya") }
-                    Button(onClick = { if (page + 1 < pageCount) page++ }, enabled = page + 1 < pageCount) { Text("Berikutnya") }
+                    Button(onClick = { if (page + 1 < count) page++ }, enabled = page + 1 < count) { Text("Berikutnya") }
                 }
             }
         }
