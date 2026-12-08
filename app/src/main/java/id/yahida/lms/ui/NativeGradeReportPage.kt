@@ -16,6 +16,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import id.yahida.lms.data.SupabaseRepository
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import org.json.JSONArray
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -51,19 +53,30 @@ fun NativeGradeReportPage(repository: SupabaseRepository, user: SupabaseReposito
             loading = true; error = null
             try {
                 fun objects(a: JSONArray) = (0 until a.length()).map { a.getJSONObject(it) }
-                val p = objects(repository.loadTable("profiles"))
+                val loaded = coroutineScope {
+                    val p = async { repository.loadTable("profiles") }
+                    val c = async { repository.loadTable("courses") }
+                    val m = async { repository.loadTable("materi") }
+                    val pr = async { repository.loadTable("progress") }
+                    val t = async { repository.loadTable("tasks") }
+                    val sub = async { repository.loadTable("submissions") }
+                    val ex = async { repository.loadTable("exams") }
+                    val res = async { repository.loadTable("results") }
+                    listOf(p, c, m, pr, t, sub, ex, res).map { it.await() }
+                }
+                val p = objects(loaded[0])
                 students = p.filter { it.optString("role") == "siswa" }.map {
                     GradeStudent(it.optString("id"), it.optString("name"), it.optString("nis"), it.optString("kelas"), it.optString("status"))
                 }
-                courses = objects(repository.loadTable("courses")).map {
+                courses = objects(loaded[1]).map {
                     GradeCourse(it.optString("id"), it.optString("name", "Mata pelajaran"), it.optString("kelas"))
                 }
-                materials = objects(repository.loadTable("materi"))
-                progressRows = objects(repository.loadTable("progress"))
-                tasks = objects(repository.loadTable("tasks"))
-                submissions = objects(repository.loadTable("submissions"))
-                exams = objects(repository.loadTable("exams"))
-                results = objects(repository.loadTable("results"))
+                materials = objects(loaded[2])
+                progressRows = objects(loaded[3])
+                tasks = objects(loaded[4])
+                submissions = objects(loaded[5])
+                exams = objects(loaded[6])
+                results = objects(loaded[7])
             } catch (e: Exception) { error = e.message ?: "Data rekap gagal dimuat." }
             loading = false
         }
