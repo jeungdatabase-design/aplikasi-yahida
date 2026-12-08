@@ -103,6 +103,21 @@ fun NativePdfViewer(source: String, title: String, onClose: () -> Unit) {
             if (count > 0) Text("${page + 1}/$count", style = MaterialTheme.typography.labelMedium)
         }
         when {
+            driveId != null -> {
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { ctx ->
+                        WebView(ctx).apply {
+                            settings.javaScriptEnabled = true
+                            settings.domStorageEnabled = true
+                            settings.loadWithOverviewMode = true
+                            settings.useWideViewPort = true
+                            webViewClient = WebViewClient()
+                            loadUrl("https://drive.google.com/file/d/$driveId/preview")
+                        }
+                    }
+                )
+            }
             loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             error != null -> Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) { Text(error!!, color = MaterialTheme.colorScheme.error) }
             bitmap != null -> {
