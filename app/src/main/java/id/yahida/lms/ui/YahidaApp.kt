@@ -19,6 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -30,9 +32,18 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 
-private val Navy = Color(0xFF14233F)
-private val Gold = Color(0xFFC7A45A)
-private val Ivory = Color(0xFFF7F5F0)
+private val Navy = Color(0xFF0E1B2F)
+private val Gold = Color(0xFFC9A96E)
+private val Ivory = Color(0xFFF2F4F8)
+
+@Composable
+private fun BrandMark(size: Dp = 48.dp) {
+    androidx.compose.foundation.Image(
+        painter = painterResource(id = id.yahida.lms.R.drawable.ic_yahida_logo),
+        contentDescription = "Logo YAHIDA",
+        modifier = Modifier.size(size)
+    )
+}
 private data class Destination(val route: String, val title: String, val icon: ImageVector, val hint: String)
 
 private val destinations = listOf(
@@ -164,9 +175,7 @@ private fun NativeAuthenticatedApp(user: SupabaseRepository.User, repository: Su
                 ) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(42.dp).background(Color(0xFF2A3B59), RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
-                                Text("Y", color = Gold, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
-                            }
+                            BrandMark(42.dp)
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text("YAHIDA LMS", color = Gold, fontWeight = FontWeight.Bold)
@@ -203,9 +212,7 @@ private fun NativeLoginScreen(
     var success by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().background(Ivory), contentAlignment = Alignment.Center) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).widthIn(max = 440.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(76.dp).background(Navy, RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) {
-                Text("Y", color = Gold, style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
-            }
+            BrandMark(82.dp)
             Spacer(Modifier.height(14.dp))
             Text("YAHIDA LMS", color = Navy, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
             Text("MTs Anwarul Hidayah", color = Color(0xFF6C7280), style = MaterialTheme.typography.bodyMedium)
@@ -251,14 +258,19 @@ private fun NativeLoginScreen(
 
 @Composable private fun TopAppBarNative(route: String, userName: String, onMenu: () -> Unit, onTheme: () -> Unit, onLogout: () -> Unit) {
     val title = destinations.firstOrNull { it.route == route }?.title ?: "YAHIDA LMS"
-    Row(Modifier.fillMaxWidth().background(Navy).padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().background(Navy).padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onMenu) { Icon(Icons.Default.Menu, null, tint = Color.White) }
+        BrandMark(38.dp)
+        Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text("YAHIDA", color = Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-            Text(title, color = Color.White.copy(alpha = .88f), style = MaterialTheme.typography.labelMedium)
+            Text("YAHIDA LMS", color = Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
+            Text(title, color = Color.White.copy(alpha = .78f), style = MaterialTheme.typography.labelMedium)
         }
         IconButton(onClick = onTheme) { Icon(Icons.Default.DarkMode, "Tema", tint = Color.White) }
-        Text(userName, color = Color.White, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+        Column(horizontalAlignment = Alignment.End, modifier = Modifier.widthIn(max = 104.dp)) {
+            Text(userName, color = Color.White, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+            Text("MTs Anwarul Hidayah", color = Color.White.copy(alpha = .58f), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+        }
         IconButton(onClick = onLogout) { Icon(Icons.Default.Logout, "Keluar", tint = Color.White) }
     }
 }
