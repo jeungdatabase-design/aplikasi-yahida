@@ -83,10 +83,16 @@ fun NativeDashboardPage(user: SupabaseRepository.User, repository: SupabaseRepos
         if (loading) item { LinearProgressIndicator(Modifier.fillMaxWidth(), color = Color(0xFFC9A96E)) }
         if (message != null) item { Text(message!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         item { Text("Akses cepat", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
-        item { QuickAccess("Buka modul pembelajaran", "Pelajari materi sesuai kelas", Icons.Default.MenuBook) { onNavigate("modul") } }
-        item { QuickAccess("Periksa tugas", "Lihat tugas dan status pengumpulan", Icons.Default.Assignment) { onNavigate("tugas") } }
-        item { QuickAccess("Masuk ruang ujian", "Lihat ujian CBT yang tersedia", Icons.Default.Quiz) { onNavigate("ujian") } }
-        item { QuickAccess("Baca pengumuman", "Informasi resmi madrasah", Icons.Default.TrendingUp) { onNavigate("pengumuman") } }
+        if (user.isAdmin) {
+            item { QuickAccess("Kelola guru", "Atur akun dan penugasan guru", Icons.Default.MenuBook) { onNavigate("guru") } }
+            item { QuickAccess("Data siswa", "Periksa data peserta didik", Icons.Default.Assignment) { onNavigate("data-siswa") } }
+            item { QuickAccess("Pengumuman", "Terbitkan informasi madrasah", Icons.Default.TrendingUp) { onNavigate("pengumuman") } }
+        } else {
+            item { QuickAccess("Buka modul pembelajaran", "Pelajari materi sesuai kelas", Icons.Default.MenuBook) { onNavigate("modul") } }
+            item { QuickAccess("Periksa tugas", "Lihat tugas dan status pengumpulan", Icons.Default.Assignment) { onNavigate("tugas") } }
+            item { QuickAccess("Masuk ruang ujian", "Lihat ujian CBT yang tersedia", Icons.Default.Quiz) { onNavigate("ujian") } }
+            item { QuickAccess("Baca pengumuman", "Informasi resmi madrasah", Icons.Default.TrendingUp) { onNavigate("pengumuman") } }
+        }
     }
 }
 
