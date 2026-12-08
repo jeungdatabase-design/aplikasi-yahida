@@ -78,7 +78,7 @@ fun NativeVideoViewer(source: String, title: String, onClose: () -> Unit) {
             factory = { ctx ->
                 WebView(ctx).apply {
                     // Keep WebView on its default hardware-composited path; forcing a hardware layer can detach video overlay surfaces on some devices.
-                    setLayerType(android.view.View.LAYER_TYPE_NONE, null)
+                    setLayerType(View.LAYER_TYPE_HARDWARE, null)
                     overScrollMode = View.OVER_SCROLL_NEVER
                     setBackgroundColor(android.graphics.Color.BLACK)
                     settings.javaScriptEnabled = true
