@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import java.net.URLEncoder
 
-private const val APP_REFERRER = "https://id.yahida.lms/"
+private const val APP_REFERRER = "https://lmsyahida.netlify.app/"
 
 private fun youtubeVideoId(raw: String): String? {
     val patterns = listOf(
@@ -33,10 +33,16 @@ private fun loadVideo(webView: WebView, source: String) {
     if (videoId != null) {
         // YouTube's documented WebView method: send an explicit HTTP Referer
         // identifying this Android application on the top-level player request.
-        val embed = "https://www.youtube.com/embed/$videoId?playsinline=1&rel=0&enablejsapi=1&origin=" +
-            URLEncoder.encode(APP_REFERRER.removeSuffix("/"), "UTF-8") +
-            "&widget_referrer=" + URLEncoder.encode(APP_REFERRER, "UTF-8")
-        webView.loadUrl(embed, mapOf("Referer" to APP_REFERRER))
+        val embed = "https://www.youtube.com/embed/$videoId?rel=0&playsinline=1&enablejsapi=1&origin=" +
+            URLEncoder.encode("https://lmsyahida.netlify.app", "UTF-8")
+        val html = """
+            <!doctype html><html><head>
+            <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+            <style>html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden} iframe{position:absolute;inset:0;width:100%;height:100%;border:0}</style>
+            </head><body><iframe src="$embed" title="Video materi" referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer;autoplay;encrypted-media;gyroscope;picture-in-picture;fullscreen" allowfullscreen></iframe></body></html>
+        """.trimIndent()
+        webView.loadDataWithBaseURL(APP_REFERRER, html, "text/html", "UTF-8", null)
         return
     }
 
