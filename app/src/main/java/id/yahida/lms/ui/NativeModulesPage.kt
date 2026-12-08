@@ -23,6 +23,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import id.yahida.lms.data.SupabaseRepository
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -48,9 +50,15 @@ fun NativeModulesPage(repository: SupabaseRepository, user: SupabaseRepository.U
         loading = true
         message = null
         try {
-            val courseRows = repository.loadTable("courses")
-            val materialRows = repository.loadTable("materi")
-            val progressRows = repository.loadTable("progress")
+            val loaded = coroutineScope {
+                val c = async { repository.loadTable("courses") }
+                val m = async { repository.loadTable("materi") }
+                val p = async { repository.loadTable("progress") }
+                Triple(c.await(), m.await(), p.await())
+            }
+            val courseRows = loaded.first
+            val materialRows = loaded.second
+            val progressRows = loaded.third
             val allMaterials = (0 until materialRows.length()).map { materialRows.getJSONObject(it) }
             doneIds = (0 until progressRows.length()).mapNotNull { i ->
                 progressRows.getJSONObject(i).takeIf { it.optString("user_id") == user.id }?.optString("materi_id")
