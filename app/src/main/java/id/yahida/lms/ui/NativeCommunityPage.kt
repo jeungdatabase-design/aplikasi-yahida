@@ -173,7 +173,7 @@ fun NativeCommunityPage(repository: SupabaseRepository, user: SupabaseRepository
             } else {
                 val thread = selectedThread!!
                 item {
-                    TextButton(onClick = { selectedThread = null; load() }) { Text("← Semua topik") }
+                    TextButton(onClick = { selectedThread = null; scope.launch { load() } }) { Text("← Semua topik") }
                     Card(shape = RoundedCornerShape(16.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(thread.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
