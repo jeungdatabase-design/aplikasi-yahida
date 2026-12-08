@@ -55,6 +55,7 @@ private val destinations = listOf(
     Destination("diskusi", "Diskusi", Icons.Default.Forum, "Forum tanya jawab pembelajaran"),
     Destination("pengumuman", "Pengumuman", Icons.Default.Campaign, "Informasi resmi madrasah"),
     Destination("kelola", "Kelola Pembelajaran", Icons.Default.Edit, "Kelola mata pelajaran, materi, dan tugas"),
+    Destination("guru", "Kelola Guru", Icons.Default.SupervisorAccount, "Kelola akun dan penugasan guru"),
     Destination("data-siswa", "Data Siswa", Icons.Default.Groups, "Administrasi dan data peserta didik"),
     Destination("rekap", "Rekap Nilai", Icons.Default.Assessment, "Rekap progres, tugas, dan ujian"),
     Destination("profil", "Profil", Icons.Default.Person, "Akun dan keamanan"),
@@ -102,7 +103,13 @@ private fun NativeAuthenticatedApp(user: SupabaseRepository.User, repository: Su
     val records = remember { emptyMap<String, List<Pair<String, String>>>() }
     val loading = false
     val dataMessage: String? = null
-    val visibleDestinations = if (user.role == "guru" || user.isAdmin) destinations else destinations.filterNot { it.route in setOf("kelola", "data-siswa", "rekap") }
+    val visibleDestinations = destinations.filter { d ->
+        when (d.route) {
+            "guru" -> user.isAdmin
+            "kelola", "data-siswa", "rekap" -> user.role == "guru" || user.isAdmin
+            else -> true
+        }
+    }
     val current by nav.currentBackStackEntryAsState()
     val route = current?.destination?.route ?: "beranda"
     BackHandler(enabled = route != "beranda") { nav.navigate("beranda") { popUpTo("beranda") { inclusive = false } } }
@@ -246,6 +253,10 @@ private fun NativeLoginScreen(
     d: Destination, rows: List<Pair<String, String>>, loading: Boolean, dataMessage: String?,
     user: SupabaseRepository.User, repository: SupabaseRepository, scope: kotlinx.coroutines.CoroutineScope
 ) {
+    if (d.route == "guru") {
+        NativeTeachersPage(repository, user)
+        return
+    }
     if (d.route == "data-siswa") {
         NativeStudentsPage(repository, user)
         return
