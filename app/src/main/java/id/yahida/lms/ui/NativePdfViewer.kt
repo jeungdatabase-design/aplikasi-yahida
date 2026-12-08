@@ -1,6 +1,8 @@
 package id.yahida.lms.ui
 
 import android.graphics.Bitmap
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import android.util.Base64
@@ -11,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -25,6 +28,10 @@ import java.net.URL
 @Composable
 fun NativePdfViewer(source: String, title: String, onClose: () -> Unit) {
     val context = LocalContext.current
+    val driveId = remember(source) {
+        Regex("""drive\\.google\\.com/(?:file/d/|open\\?id=)([A-Za-z0-9_-]+)""")
+            .find(source)?.groupValues?.getOrNull(1)
+    }
     var renderer by remember(source) { mutableStateOf<PdfRenderer?>(null) }
     var descriptor by remember(source) { mutableStateOf<ParcelFileDescriptor?>(null) }
     var error by remember(source) { mutableStateOf<String?>(null) }
